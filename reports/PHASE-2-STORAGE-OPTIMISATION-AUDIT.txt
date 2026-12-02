@@ -627,6 +627,109 @@ deletion at all - it is resolving the unresolved media licences recorded in
 assets/media/ASSET-CREDITS.txt, which is the only thing currently preventing
 those six assets from doing useful work.
 
+--------------------------------------------------------------------------------
+13. POST-AUDIT ADDENDUM - NEW OWNER UPLOAD AND SUITE NOTE
+    (recorded 2 December 2026)
+--------------------------------------------------------------------------------
+
+The figures in sections 1, 2 and 5 describe the repository as measured at
+ab161cc, the commit that first added this report. Two things happened after that
+commit, and both are recorded here rather than edited into the earlier sections,
+so the audit keeps a truthful record of what was measured and when.
+
+13.1 A new archive was uploaded by the owner
+
+  Commit     6f1849feaee088e1143e5d3cce62f79b0fa27242
+             "Add files via upload", 2026-12-02 21:25:15 +0300
+  File       THE_WRONG_SCRIPT_11_Room_Backgrounds.zip (repository root)
+  Size       22,126,974 bytes (21.10 MiB)
+  SHA-256    7dcfd664ebec2618cc3af81afcfc13835b44d246b282ebd60240f3795055d17f
+  Contents   13 entries, 22,120,912 bytes uncompressed:
+               01-lobby-cosmic-portal.png
+               02-stories-moonlit-library.png
+               03-the-ninth-bell-lighthouse.png
+               04-returns-hatch-astronomical-library.png
+               05-arcade-neon-game-hall.png
+               06-signal-path-digital-cathedral.png
+               07-lamplight-amber-study.png
+               08-gallery-classical-museum.png
+               09-social-room-skyline-lounge.png
+               10-archive-holographic-vault.png
+               11-creator-studio-atelier.png
+               README.txt
+               manifest.json
+
+  Overlap    No filename in common with assets/media/room-identity-references/,
+             and nothing in the application, README, tools or reports references
+             it yet. It is a delivery container for the pending Room-by-Room
+             Visual Identity stage, not a working asset.
+
+  Revised totals:
+
+                                        Section 1 (ab161cc)    Now (6f1849f)
+    .git                                 68,738,732           90,889,410  B
+    working tree, excluding .git         83,808,199          105,967,365  B
+    whole repository on disk            152,546,931          196,856,775  B
+                                         (145.5 MiB)          (187.7 MiB)
+
+  Delta: +22,150,678 B of .git and +22,159,166 B of working tree, essentially all
+  of it the new archive. It is now the second-largest object in the repository
+  after the protected reference ZIP (24,986,810 B), ahead of every video and
+  audio file.
+
+  Effect on the audit's conclusions: none. The new archive is unique content,
+  not a duplicate. It does not touch the six root uploads, the three save keys,
+  the film or the application, and it does not affect the blob-dedupe finding in
+  section 3.
+
+  What it does add is a forward-looking storage warning, and it is the most
+  useful thing this addendum can say:
+
+    If the 11 room backgrounds are extracted into assets/media/ while the ZIP is
+    also kept, the repository stores the same 22 MB twice - in the working tree
+    AND in history - because extracted images are new blobs. That is unlike
+    section 3, where the duplicate copies cost nothing in Git.
+
+    The sequence to prefer is therefore: extract the payload, wire the pages to
+    the extracted images, verify, and only then retire the container archive with
+    the owner's approval. Keeping both is what would make this repository
+    materially larger, not the six duplicates in section 3.
+
+13.2 One aggregate verification run failed intermittently
+
+  Recorded because the task asked for a passing suite, and one run did not
+  produce one.
+
+  Run 1   node tools/verify-all.js   exit 0    14 of 14 suites passed
+  Run 2   node tools/verify-all.js   exit 1    13 of 14; FAIL social-room-ui
+  Run 3   node tools/verify-social-room-ui.cjs standalone
+                                               exit 0, all 35 browser checks
+                                               passed
+  Run 4   node tools/verify-all.js   exit 0    14 of 14 suites passed
+
+  Assessment: INTERMITTENT, not an application defect. The same suite passes on
+  its own with all 35 checks, and the aggregate run passes on the next attempt
+  with no code change in between. No application file was modified at any point
+  in this task, so runs 2 and 4 exercised identical application code.
+
+  Cause: NOT ESTABLISHED. The plausible explanation is contention between
+  suites: verify-all runs 14 suites that each spawn their own static server, and
+  a port or timing collision would produce exactly this pattern of one suite
+  exiting non-zero while passing in isolation. That is a hypothesis, not a
+  finding - it was not instrumented, and it is recorded as open.
+
+  Consequence for the audit: the repository's verified state is 14 of 14 suites
+  passing (runs 1 and 4). The single failure is preserved here rather than
+  dropped, and it is not attributed to storage, to the new upload, or to any
+  change made in this task.
+
+13.3 Confirmation for this addendum
+
+  No file was deleted. No Git history was rewritten, no branch was altered and
+  no object was garbage-collected. No application file, route, style, script,
+  data file, save key, dependency or configuration was changed. No deployment
+  occurred. The only repository change made by this task is this report.
+
 ================================================================================
 AUDIT STATUS: COMPLETE - NOTHING DELETED - NO HISTORY REWRITTEN - AWAITING
 OWNER DECISION ON CATEGORY B
