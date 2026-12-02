@@ -195,6 +195,114 @@ check('no external URLs in the new files',
   check('poster exists: ' + name + '.jpg', exists('assets/media/video/' + name + '.jpg'));
 });
 
+/* ---------------- 8. the supplied room artwork ---------------- */
+
+const crypto = require('crypto');
+
+const STILLS = {
+  'lobby': 'lobby.png',
+  'stories': 'stories.png',
+  'ninth-bell': 'ninth-bell.png',
+  'returns-hatch': 'returns-hatch.png',
+  'arcade': 'arcade.png',
+  'signal-path': 'signal-path.png',
+  'lamplight': 'lamplight.png',
+  'gallery': 'gallery.png',
+  'social-room': 'social-room.png',
+  'archive': 'archive.png',
+  'creator-studio': 'creator-studio.png'
+};
+
+const STILL_DIR = 'assets/media/room-backgrounds/';
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+check('the room artwork directory exists', exists(STILL_DIR));
+check('the archive provenance note is preserved', exists(STILL_DIR + 'PROVENANCE.txt'));
+check('the archive manifest is preserved', exists(STILL_DIR + 'manifest.json'));
+check('the original backgrounds archive is preserved at the root',
+  exists('THE_WRONG_SCRIPT_11_Room_Backgrounds.zip'));
+check('all eleven rooms have artwork', Object.keys(STILLS).length === 11);
+
+Object.keys(STILLS).forEach(function (room) {
+  const file = STILLS[room];
+  const rel = STILL_DIR + file;
+
+  check('artwork exists for "' + room + '": ' + file, exists(rel));
+  if (!exists(rel)) { return; }
+
+  const buf = fs.readFileSync(path.join(ROOT, rel));
+  check(file + ' is a real PNG, not a placeholder',
+    buf.slice(0, 8).equals(PNG_MAGIC) && buf.length > 100000,
+    buf.length + ' B');
+  check('ambience.js paints "' + room + '" with ' + file,
+    ambienceCode.includes("still: '" + file + "'"));
+});
+
+/* Every image the archive manifest lists must still be present and byte for
+   byte what was uploaded. Set comparison, so a renamed slug cannot hide a
+   swapped file. */
+const presentHashes = new Set();
+Object.values(STILLS).forEach(function (file) {
+  const p = path.join(ROOT, STILL_DIR + file);
+  if (fs.existsSync(p)) {
+    presentHashes.add(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'));
+  }
+});
+
+let manifest = [];
+try {
+  manifest = JSON.parse(read(STILL_DIR + 'manifest.json'));
+} catch (error) {
+  manifest = [];
+}
+
+if (Array.isArray(manifest) && manifest.length) {
+  const unmatched = manifest.filter(function (item) {
+    return item && item.sha256 && !presentHashes.has(item.sha256);
+  });
+  check('every archived image is present and unmodified',
+    unmatched.length === 0,
+    unmatched.length ? unmatched.length + ' missing or changed'
+      : manifest.length + ' hashes matched');
+} else {
+  check('every archived image is present and unmodified', false, 'manifest unreadable');
+}
+
+check('the frame is painted from the artwork with the poster as fallback',
+  /room-backgrounds\/' \+ config\.still/.test(ambienceCode) &&
+  /assets\/media\/video\/' \+ config\.poster/.test(ambienceCode));
+check('the footage is demoted to a blended wash over the artwork',
+  /\.ambience__video\{[^}]*mix-blend-mode:var\(--amb-video-blend/.test(cssCode));
+check('the wash strength is set per room, not fixed',
+  /\.ambience__video\.is-live\{[^}]*opacity:var\(--amb-video-opacity/.test(cssCode));
+check('the scrim veil is set per room',
+  /\.ambience__scrim\{[^}]*background-color:var\(--amb-veil/.test(cssCode));
+check('the room drifts slowly and can be stilled',
+  /\.ambience__frame\{[^}]*animation:amb-drift/.test(cssCode) &&
+  /@keyframes amb-drift/.test(cssCode) &&
+  /@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.ambience__frame[\s\S]*?animation:none/.test(cssCode));
+
+/* One composition per room, so eleven rooms never crop the same way. */
+Object.keys(STILLS).forEach(function (room) {
+  const match = cssCode.match(
+    new RegExp('body\\[data-room="' + room + '"\\]\\{([^}]*--amb-pos[^}]*)\\}')
+  );
+  const block = match ? match[1] : '';
+  const vars = ['--amb-pos', '--amb-scale', '--amb-drift', '--amb-veil', '--amb-video-opacity'];
+  const missing = vars.filter(function (name) { return block.indexOf(name) === -1; });
+
+  check('room "' + room + '" sets its own composition, drift and veil',
+    block.length > 0 && missing.length === 0,
+    missing.length ? 'missing ' + missing.join(', ') : 'all five set');
+});
+
+/* The four images cropped from a concept board are smaller than the rest and
+   are softened deliberately rather than presented as full-resolution art. */
+['gallery', 'social-room', 'archive', 'creator-studio'].forEach(function (room) {
+  check('the concept-board crop for "' + room + '" is softened, not sharpened',
+    new RegExp('body\\[data-room="' + room + '"\\]\\{[^}]*--amb-still-filter:blur').test(cssCode));
+});
+
 /* ---------------- summary ---------------- */
 
 console.log('');

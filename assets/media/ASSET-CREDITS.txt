@@ -238,6 +238,54 @@ violent, sexual, hateful or otherwise obviously unsuitable. This is a sampling
 result, not a certification, and the owner is the final judge of suitability for
 the audience they intend.
 
+--------------------------------------------------------------------------------
+6. ROOM BACKGROUND ARTWORK (visual identity pass)
+--------------------------------------------------------------------------------
+
+Eleven room background images were supplied by the project owner in the archive
+THE_WRONG_SCRIPT_11_Room_Backgrounds.zip (repository root, 22,126,974 bytes,
+preserved unmodified). They were extracted to:
+
+  assets/media/room-backgrounds/
+
+Each extracted file is byte-identical to its archive entry: all eleven SHA-256
+hashes were checked against the archive's own manifest.json at extraction and
+are re-checked by tools/verify-ambience.js on every verification run. The
+archive's PROVENANCE.txt and manifest.json are preserved alongside the images.
+
+  File                 Bytes      Pixels     Room
+  01 lobby.png         3,065,262  1672x941   Lobby
+  02 stories.png       3,003,100  1672x941   The Stories
+  03 ninth-bell.png    2,811,322  1672x941   The Ninth Bell
+  04 returns-hatch.png 3,312,037  1672x941   The Returns Hatch
+  05 arcade.png        2,947,274  1672x941   The Arcade
+  06 signal-path.png   2,947,300  1672x941   Signal Path
+  07 lamplight.png     2,721,090  1672x941   Lamplight
+  08 gallery.png         246,625   545x224   The Gallery
+  09 social-room.png     249,629   561x224   The Social Room
+  10 archive.png         424,868   817x239   The Archive
+  11 creator-studio.png  387,057   840x239   The Creator Studio
+
+Rights status: the archive states these are generated assets and claims no
+third-party source or licence. That is the same basis as section 1 and section
+2 - an owner's statement, not a verified licence - and it is recorded here
+rather than upgraded. No external image, stock photograph or hotlinked asset
+was added. No attribution requirement has been established for any of them, and
+none is claimed to exist.
+
+Provenance limitation, stated by the archive itself and repeated here so it is
+not lost: rooms 01-07 are individually generated at full resolution; rooms
+08-11 are crops from separate panels of a single generated multi-room concept
+board, not independently generated at full resolution. The four cropped images
+are therefore provisional. They are integrated, and they are deliberately
+softened with a small blur in assets/css/ambience.css so they read as depth
+rather than as low-resolution artwork. Replacing them with full-resolution
+generations is a content decision for the owner, not a defect in the wiring.
+
+Suitability: the archive states the images contain no interface, navigation,
+buttons or text overlays. That was confirmed on inspection of the extracted
+files. No people, no text and no content concern was identified.
+
 ================================================================================
 END OF CREDITS
 ================================================================================
