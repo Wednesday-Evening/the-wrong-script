@@ -370,6 +370,152 @@ function ok(name, condition, detail) {
     preserved);
   await bad.close();
 
+  /* ---------------- J. supplied room artwork ---------------- */
+  console.log('--- J. room artwork identity ---');
+
+  const ART = {
+    '/': 'lobby.png',
+    '/stories/': 'stories.png',
+    '/stories/the-ninth-bell/': 'ninth-bell.png',
+    '/stories/the-returns-hatch/': 'returns-hatch.png',
+    '/arcade/': 'arcade.png',
+    '/arcade/signal-path/': 'signal-path.png',
+    '/arcade/lamplight/': 'lamplight.png',
+    '/gallery/': 'gallery.png',
+    '/social-room/': 'social-room.png',
+    '/archive/': 'archive.png',
+    '/creator-studio/': 'creator-studio.png'
+  };
+
+  const artCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const artPage = await artCtx.newPage();
+  const artErrors = [];
+  artPage.on('pageerror', e => artErrors.push(String(e)));
+  artPage.on('console', m => { if (m.type() === 'error') { artErrors.push(m.text()); } });
+  artPage.on('response', r => { if (r.status() >= 400) { artErrors.push(r.status() + ' ' + r.url()); } });
+
+  const looks = {};
+  for (const route of Object.keys(ART)) {
+    const file = ART[route];
+    await artPage.goto(BASE + route, { waitUntil: 'load' });
+    await artPage.waitForTimeout(450);
+
+    const look = await artPage.evaluate(async () => {
+      const frame = document.querySelector('.ambience__frame');
+      const video = document.querySelector('.ambience__video');
+      const scrim = document.querySelector('.ambience__scrim');
+      if (!frame) { return null; }
+
+      const cs = getComputedStyle(frame);
+      const urls = Array.from(cs.backgroundImage.matchAll(/url\("?([^"\)]+)"?\)/g))
+        .map(m => m[1]);
+      const first = urls[0] || '';
+      const decoded = await new Promise(resolve => {
+        if (!first) { resolve({ ok: false, w: 0 }); return; }
+        const img = new Image();
+        img.onload = () => resolve({ ok: true, w: img.naturalWidth });
+        img.onerror = () => resolve({ ok: false, w: 0 });
+        img.src = first;
+      });
+      const rect = frame.getBoundingClientRect();
+      return {
+        first: first,
+        ok: decoded.ok,
+        naturalWidth: decoded.w,
+        backdrops: urls.length,
+        pos: cs.backgroundPosition,
+        filter: cs.filter,
+        animation: cs.animationName + ' ' + cs.animationDuration,
+        videoBlend: video ? getComputedStyle(video).mixBlendMode : null,
+        videoOpacity: video ? getComputedStyle(video).opacity : null,
+        veil: scrim ? getComputedStyle(scrim).backgroundColor : null,
+        covers: rect.width >= window.innerWidth - 1 && rect.height >= window.innerHeight - 1
+      };
+    });
+    looks[route] = look;
+
+    ok('J ' + route + ' paints its own artwork ' + file,
+      !!look && look.first.indexOf('/assets/media/room-backgrounds/' + file) !== -1,
+      look ? look.first.split('/').pop() : 'no frame');
+    ok('J ' + route + ' artwork decodes at full size',
+      !!look && look.ok && look.naturalWidth > 400,
+      look ? look.naturalWidth + 'px' : 'n/a');
+    ok('J ' + route + ' keeps the poster behind the artwork as a fallback',
+      !!look && look.backdrops === 2, look ? look.backdrops + ' background images' : 'n/a');
+    ok('J ' + route + ' footage is a wash, not the background',
+      !!look && !!look.videoBlend && look.videoBlend !== 'normal' && Number(look.videoOpacity) < 0.6,
+      look ? look.videoBlend + ' @ ' + look.videoOpacity : 'n/a');
+    ok('J ' + route + ' veil keeps content readable',
+      !!look && /rgba\([^)]*0?\.\d+\)/.test(look.veil || ''),
+      look ? look.veil : 'n/a');
+    ok('J ' + route + ' artwork covers the viewport', !!look && look.covers);
+  }
+
+  /* Eleven rooms must not look like eleven copies of one crop. */
+  const distinct = field => new Set(Object.values(looks)
+    .map(l => l && l[field]).filter(Boolean));
+  const positions = distinct('pos');
+  const veils = distinct('veil');
+  const filters = distinct('filter');
+
+  ok('J the rooms compose differently', positions.size >= 6, positions.size + ' distinct positions');
+  ok('J the rooms veil differently', veils.size >= 4, veils.size + ' distinct veils');
+  ok('J the rooms grade differently', filters.size >= 6, filters.size + ' distinct filters');
+  ok('J every room drifts slowly',
+    Object.values(looks).every(l => l && /amb-drift/.test(l.animation)),
+    'all eleven rooms');
+
+  const artRelevant = artErrors.filter(e => e.indexOf('favicon.ico') === -1);
+  ok('J no errors while walking all eleven rooms', artRelevant.length === 0,
+    artRelevant.slice(0, 2).join(' | ') || 'clean');
+  await artCtx.close();
+
+  /* ---------------- K. artwork on the phone ---------------- */
+  console.log('--- K. artwork at 390px ---');
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 3
+  });
+  const phonePage = await phone.newPage();
+  const phoneErrors = [];
+  phonePage.on('pageerror', e => phoneErrors.push(String(e)));
+  phonePage.on('console', m => { if (m.type() === 'error') { phoneErrors.push(m.text()); } });
+
+  for (const route of ['/', '/stories/the-ninth-bell/', '/stories/the-returns-hatch/',
+    '/gallery/', '/arcade/']) {
+    await phonePage.goto(BASE + route, { waitUntil: 'load' });
+    await phonePage.waitForTimeout(450);
+    const m = await phonePage.evaluate(async () => {
+      const frame = document.querySelector('.ambience__frame');
+      if (!frame) { return null; }
+      const cs = getComputedStyle(frame);
+      const first = (cs.backgroundImage.match(/url\("?([^"\)]+)"?\)/) || [])[1] || '';
+      const width = await new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth);
+        img.onerror = () => resolve(0);
+        img.src = first;
+      });
+      const rect = frame.getBoundingClientRect();
+      return {
+        file: first.split('/').pop(),
+        naturalWidth: width,
+        covers: rect.width >= window.innerWidth - 1,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      };
+    });
+
+    ok('K ' + route + ' @390 shows its own artwork',
+      !!m && m.file === ART[route] && m.naturalWidth > 400,
+      m ? m.file + ' ' + m.naturalWidth + 'px' : 'no frame');
+    ok('K ' + route + ' @390 artwork fills the phone and does not overflow',
+      !!m && m.covers && m.overflow === 0,
+      m ? m.overflow + 'px overflow' : 'n/a');
+  }
+
+  ok('K no errors at 390px', phoneErrors.length === 0,
+    phoneErrors.slice(0, 2).join(' | ') || 'clean');
+  await phone.close();
+
   /* ---------------- I. protected film ---------------- */
   console.log('--- I. protected film ---');
   const diff = execSync('git -C ' + ROOT + ' diff --stat -- film/', { encoding: 'utf8' }).trim();
