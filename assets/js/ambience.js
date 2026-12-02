@@ -1,8 +1,9 @@
 /* =====================================================================
    THE WRONG SCRIPT - room atmosphere
    ---------------------------------------------------------------------
-   Builds one full-viewport, silent video wash behind the page and hands it
-   to the floating controller. Nothing else on the page changes.
+   Builds one full-viewport room behind the page - the room's supplied
+   artwork, with a silent video wash laid over it - and hands it to the
+   floating controller. Nothing else on the page changes.
 
    What it guarantees:
 
@@ -21,7 +22,7 @@
 
    Public surface - window.TWSAmbience
 
-     state()             { room, label, video, poster, status }
+     state()             { room, label, still, video, poster, status }
      setPlaying(bool)    start or stop, and remember the preference
      pauseForOther(el)   let another video have the room
    ===================================================================== */
@@ -29,63 +30,82 @@
 (function () {
   'use strict';
 
-  /* One entry per room. The video is the shared wash; the room's own
-     character comes from the grading and composition set in ambience.css.
-     Only three clips exist, so rooms that share a clip are graded and
-     composed differently rather than pretending to have unique footage. */
+  /* One entry per room, and every room now has three parts:
+
+       still   the supplied room artwork. This is the painted room: a
+               full-viewport image from assets/media/room-backgrounds/,
+               one per room, so each room has its own environment rather
+               than three clips standing in for eleven places.
+       video   the moving wash laid over that artwork at low opacity, so
+               the room breathes without the footage replacing the room.
+       poster  the video's own still, kept as a second background image so
+               a missing artwork still leaves an image instead of nothing.
+
+     Composition and grading stay in ambience.css, per room. */
   var ROOMS = {
     'lobby': {
       label: 'Lobby',
+      still: 'lobby.png',
       video: 'abstract-motion.mp4',
       poster: 'abstract-motion.jpg'
     },
     'stories': {
       label: 'The Stories',
+      still: 'stories.png',
       video: 'library.mp4',
       poster: 'library.jpg'
     },
     'ninth-bell': {
       label: 'The Ninth Bell',
+      still: 'ninth-bell.png',
       video: 'lighthouse.mp4',
       poster: 'lighthouse.jpg'
     },
     'returns-hatch': {
       label: 'The Returns Hatch',
+      still: 'returns-hatch.png',
       video: 'library.mp4',
       poster: 'library.jpg'
     },
     'arcade': {
       label: 'The Arcade',
+      still: 'arcade.png',
       video: 'abstract-motion.mp4',
       poster: 'abstract-motion.jpg'
     },
     'signal-path': {
       label: 'Signal Path',
+      still: 'signal-path.png',
       video: 'abstract-motion.mp4',
       poster: 'abstract-motion.jpg'
     },
     'lamplight': {
       label: 'Lamplight',
+      still: 'lamplight.png',
       video: 'lighthouse.mp4',
       poster: 'lighthouse.jpg'
     },
     'gallery': {
       label: 'The Gallery',
+      still: 'gallery.png',
       video: 'abstract-motion.mp4',
       poster: 'abstract-motion.jpg'
     },
     'social-room': {
       label: 'The Social Room',
+      still: 'social-room.png',
       video: 'library.mp4',
       poster: 'library.jpg'
     },
     'archive': {
       label: 'The Archive',
+      still: 'archive.png',
       video: 'library.mp4',
       poster: 'library.jpg'
     },
     'creator-studio': {
       label: 'The Creator Studio',
+      still: 'creator-studio.png',
       video: 'abstract-motion.mp4',
       poster: 'abstract-motion.jpg'
     }
@@ -141,6 +161,7 @@
       label: config ? config.label : '',
       video: config ? config.video : '',
       poster: config ? config.poster : '',
+      still: config ? config.still : '',
       status: status,
       attached: attached
     };
@@ -162,7 +183,12 @@
 
     var frame = document.createElement('div');
     frame.className = 'ambience__frame';
-    frame.style.backgroundImage = 'url("' + prefix + 'assets/media/video/' + config.poster + '")';
+    /* The room artwork is painted first and the video's poster sits behind
+       it as a fallback, so a slow or missing artwork still leaves an image
+       rather than an empty frame. */
+    frame.style.backgroundImage =
+      'url("' + prefix + 'assets/media/room-backgrounds/' + config.still + '"),' +
+      'url("' + prefix + 'assets/media/video/' + config.poster + '")';
 
     video = document.createElement('video');
     video.className = 'ambience__video';
@@ -328,7 +354,7 @@
   if (!config) {
     window.TWSAmbience = {
       state: function () {
-        return { room: room, label: '', video: '', poster: '', status: 'none', attached: false };
+        return { room: room, label: '', video: '', poster: '', still: '', status: 'none', attached: false };
       },
       setPlaying: function () {},
       pauseForOther: pauseForOther,
