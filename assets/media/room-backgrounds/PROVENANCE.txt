@@ -1,0 +1,39 @@
+THE WRONG SCRIPT — ROOM BACKGROUNDS
+=====================================
+
+11 background images are included, one for each intended room identity.
+
+IMPORTANT PROVENANCE NOTE
+-------------------------
+Rooms 01–07 are individually generated images.
+Rooms 08–11 are crops from separate panels of a generated multi-room concept board.
+They are individual image files, but they were NOT independently generated at full
+resolution. Treat those four as provisional visual assets and replace them with
+individually generated full-resolution artwork before final production if desired.
+
+ROOM MAPPING
+------------
+01  Lobby — cosmic portal
+02  Stories — moonlit library
+03  The Ninth Bell — storm lighthouse
+04  Returns Hatch — astronomical library
+05  Arcade — neon game hall
+06  SIGNAL PATH — digital cathedral
+07  Lamplight — amber study
+08  Gallery — classical museum
+09  Social Room — skyline lounge
+10  Archive — holographic vault
+11  Creator Studio — creative atelier
+
+TECHNICAL NOTES
+---------------
+- PNG, RGB.
+- No intentional interface, navigation, buttons, or text overlays.
+- All assets are supplied as visual backgrounds; AppJet should add appropriate
+  contrast overlays and responsive positioning.
+- The generated artwork has not been integrated into the website.
+- The live route inventory must still be checked before mapping assets.
+- No third-party source/licence is claimed. These are generated assets.
+- No source repository files, application code, or existing media were modified.
+
+See manifest.json for dimensions, file sizes, provenance and SHA-256 hashes.

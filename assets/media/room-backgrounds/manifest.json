@@ -1,0 +1,123 @@
+[
+  {
+    "file": "01-lobby-cosmic-portal.png",
+    "source": "wide_cinematic_sci_fi_fantasy_interior_scene_a_g.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 3065262,
+    "sha256": "d1e2fac2ba6ae5469f879bd07d9afe1aac5bddd97c2c7b0761fdd7536f0a5e5b"
+  },
+  {
+    "file": "02-stories-moonlit-library.png",
+    "source": "a_wide_cinematic_ultra_detailed_fantasy_library.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 3003100,
+    "sha256": "c66364e4677a45ae621994e929cad7981fa9a5d238ecf7c42e5202071cd0491d"
+  },
+  {
+    "file": "03-the-ninth-bell-lighthouse.png",
+    "source": "a_cinematic_high_detail_fantasy_storm_seascape_a.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2811322,
+    "sha256": "27f451992222a8d2962534fb7a945de8fa0ba1269c7e41bac1bacfa431743766"
+  },
+  {
+    "file": "04-returns-hatch-astronomical-library.png",
+    "source": "a_grand_cinematic_high_detail_steampunk_astronom.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 3312037,
+    "sha256": "f65e4cc8c3f265f1adef50674914ead6ef6e61c9cd25154f7db4a11c7493633c"
+  },
+  {
+    "file": "05-arcade-neon-game-hall.png",
+    "source": "a_vibrant_cinematic_futuristic_arcade_interior_sc.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2947274,
+    "sha256": "08114af7a419c881c62cf540e6b32dfa321501d5a2a3fd65d5f31ead58112cc6"
+  },
+  {
+    "file": "06-signal-path-digital-cathedral.png",
+    "source": "a_futuristic_sci_fi_corridor_space_station_interio.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2947302,
+    "sha256": "c13f0da1d3e2b52575fa8ad1d720bfba655702782a50f978725e4db603f3fce4"
+  },
+  {
+    "file": "07-lamplight-amber-study.png",
+    "source": "a_cozy_cinematic_high_detail_fantasy_library_stu.png",
+    "method": "individual generated image",
+    "dimensions": [
+      1672,
+      941
+    ],
+    "bytes": 2721088,
+    "sha256": "a3e5b894848de8783972c094a0b3de6c39470fdf41e81c87f9406f2f0b6df315"
+  },
+  {
+    "file": "08-gallery-classical-museum.png",
+    "source": "a_wide_collage_grid_image_of_futuristic_fantasy.png",
+    "method": "cropped from a generated multi-room concept board; not independently generated",
+    "dimensions": [
+      545,
+      224
+    ],
+    "bytes": 246625,
+    "sha256": "4ff515580cf2924be517d50b2fed427de21d9ef2b9775231634f2f1ab1064435"
+  },
+  {
+    "file": "09-social-room-skyline-lounge.png",
+    "source": "a_wide_collage_grid_image_of_futuristic_fantasy.png",
+    "method": "cropped from a generated multi-room concept board; not independently generated",
+    "dimensions": [
+      561,
+      224
+    ],
+    "bytes": 249629,
+    "sha256": "1a141f6d72ac0970f67298715b892a1423c2810dba620749e3bff253c2294161"
+  },
+  {
+    "file": "10-archive-holographic-vault.png",
+    "source": "a_wide_collage_grid_image_of_futuristic_fantasy.png",
+    "method": "cropped from a generated multi-room concept board; not independently generated",
+    "dimensions": [
+      817,
+      239
+    ],
+    "bytes": 424868,
+    "sha256": "64a35f819ebb2f148250c7962510aaf27b9c3d26e31453f4d826eecf5421d6e7"
+  },
+  {
+    "file": "11-creator-studio-atelier.png",
+    "source": "a_wide_collage_grid_image_of_futuristic_fantasy.png",
+    "method": "cropped from a generated multi-room concept board; not independently generated",
+    "dimensions": [
+      840,
+      239
+    ],
+    "bytes": 387057,
+    "sha256": "bf8097b382ba0cf5ede3956898fdd6acc89088ee74e12f2df688a8758b367dd0"
+  }
+]
