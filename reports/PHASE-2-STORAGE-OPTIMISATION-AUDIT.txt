@@ -1,0 +1,633 @@
+================================================================================
+THE WRONG SCRIPT
+PHASE 2 - STORAGE OPTIMISATION AUDIT
+Audit report - INVESTIGATION ONLY, NOTHING DELETED
+================================================================================
+
+Phase:            2 (storage optimisation audit; a maintenance label, not the
+                  historical Phase 2 Stories phase recorded in
+                  reports/PHASE-2-HANDOVER.txt)
+Type:             AUDIT-FIRST. Read-only investigation and reporting.
+Date:             27 November 2026
+Repository:       Wednesday-Evening/the-wrong-script
+Branch:           appjet
+Starting HEAD:    c8c70fc90391334dfdf33ac5764a9030f64af936
+                  ("Add repository ZIP storage audit report: no redundant
+                  archives found")
+Starting tree:    Clean (git status --porcelain returned no entries)
+Deployment:       NONE. No hosting, domain, DNS or environment change.
+History rewrites: NONE. No rebase, filter, gc --prune, reflog expiry or
+                  force-push was run.
+
+--------------------------------------------------------------------------------
+0. HEADLINE FINDINGS
+--------------------------------------------------------------------------------
+
+1. The 14,778,460 bytes of "duplicate" uploads are duplicated in the WORKING
+   TREE ONLY. Git already stores each one once: every root copy and its
+   assets/media/ counterpart resolve to the SAME blob SHA at HEAD. Deleting the
+   root copies would free ~14.1 MiB of checkout size and 0 bytes of Git history.
+
+2. Nothing in the application, the markup, the styles, the scripts, the README
+   or any deployment configuration references the root copies. Only the
+   verification tooling and the credits document do - and they do so precisely
+   to assert the originals are still there.
+
+3. That makes the six root uploads NOT removable today. tools/verify-media.js
+   section 2 fails if any original is missing or differs, and section 8 fails if
+   ASSET-CREDITS.txt stops naming the originals. Removing them without an
+   authorised test and documentation change would turn a 14/14 green suite red.
+
+4. .git is 68,738,732 bytes (65.6 MiB), of which 67.55 MiB is blob content.
+   There are no deleted or superseded assets in history at all: the deleted-path
+   history is empty and every large binary has exactly one version. There is no
+   stale binary litter to reclaim.
+
+5. GitHub storage is not materially affected by the duplication, and the
+   repository is far inside GitHub's limits: ~68 MB of reachable objects, with
+   the largest single file at 24.99 MB against a 100 MB per-file ceiling.
+
+Conclusion: the honest answer to "where can we safely save storage?" is
+"nowhere, without an owner decision that also authorises a test and
+documentation change." The detail is below.
+
+--------------------------------------------------------------------------------
+1. CURRENT REPOSITORY STORAGE MEASUREMENTS
+--------------------------------------------------------------------------------
+
+Working tree, excluding .git:
+
+  total                                   83,808,199 bytes  (79.9 MiB)
+
+  of which:
+    THE_WRONG_SCRIPT_Room_Identity_...zip  24,986,810 bytes  (protected)
+    assets/media/                          40,056,154 bytes
+    root-level media + png                 17,492,814 bytes
+      (six duplicates 14,778,460 + root png 2,714,354)
+    source, styles, data, reports, tools   remainder
+
+Git object store:
+
+  .git total                                68,738,732 bytes  (65.6 MiB)
+
+  git count-objects -vH
+    loose objects        700        size        67.46 MiB
+    packed objects       153        size-pack  116.59 KiB
+    packs                  1
+    prune-packable         0
+    garbage                0
+
+  git cat-file --batch-all-objects
+    commit    150 objects          48,116 bytes   (0.05 MiB)
+    tree      426 objects         154,645 bytes   (0.15 MiB)
+    blob      277 objects      70,826,541 bytes  (67.55 MiB)
+
+  Whole repository on disk: about 152.5 MB (worktree + .git).
+
+--------------------------------------------------------------------------------
+2. DUPLICATE ASSET INVENTORY
+--------------------------------------------------------------------------------
+
+Six root-level files are byte-identical to a file inside assets/media/. All six
+are tracked at HEAD and present in the working tree.
+
+  #  Root copy (repository root)                        Bytes      Canonical copy
+  -  ------------------------------------------------   --------   --------------------------------
+  1  video-01-lighthouse-720p.mp4                        1,586,732  assets/media/video/lighthouse.mp4
+  2  video-02-abstract-motion-720p.mp4                   4,493,169  assets/media/video/abstract-motion.mp4
+  3  video-03-library-720p.mp4                             982,652  assets/media/video/library.mp4
+  4  sigmamusicart-cinematic-documentary-piano-162733    4,337,580  assets/media/audio/cinematic-piano.mp3
+  5  audiovisuaiseu-ocean-waves-sound-02-321572         3,332,352  assets/media/audio/ocean-waves.mp3
+  6  universfield-soft-interface-click-126517              45,975  assets/media/audio/interface-click.mp3
+                                                                     ----------
+  Total duplicated payload                                        14,778,460 bytes  (14.09 MiB)
+
+Note on the audio originals: files 4-6 were supplied WITHOUT a file extension.
+`file` identifies all three as MPEG ADTS, layer III (MP3): 256 kbps, 44.1 kHz
+(files 4 and 6) and 48 kHz (file 5), joint stereo. They are genuine MP3 data
+under an extensionless name, which is why a naive "*.mp3 at root" search misses
+them entirely. The organised copies carry the .mp3 extension.
+
+Canonical copy, and why it is canonical:
+
+  The assets/media/ copies are the ones the application actually loads. The
+  reference scan found live references only to assets/media paths:
+
+    index.html:63                                    assets/media/video/abstract-motion.mp4
+    stories/the-ninth-bell/index.html:65             assets/media/video/lighthouse.mp4
+    stories/the-returns-hatch/index.html:65          assets/media/video/library.mp4
+
+  (plus the matching .jpg posters on the same pages). The root copies are
+  unreferenced by any page, style or script. The canonical copy is therefore
+  assets/media/, and the root copies are provenance originals rather than
+  assets in service.
+
+Seventh root media file - NOT a duplicate:
+
+  file_0000000006a08208ac1e0c0cad026e69.png   2,714,354 bytes
+  Added by commit 0219a6c ("Add uploaded file ...png"). Its SHA-256 matches
+  nothing in assets/media/ or anywhere else checked in this audit. It is unique
+  content, referenced only by two report files
+  (reports/VISUAL-DIRECTION-HANDOVER.txt and the previous ZIP audit report),
+  and by no page, script, style or test. It is a root-level screenshot-style
+  upload whose role was never documented as a working asset.
+
+For completeness, the other root-level tracked files are not storage concerns:
+README.md (18,372), index.html (11,782), and the protected reference ZIP
+(24,986,810).
+
+--------------------------------------------------------------------------------
+3. SHA-256 COMPARISON RESULTS
+--------------------------------------------------------------------------------
+
+Content hashes (SHA-256, whole file):
+
+  #  Root copy hash (first 16)   Canonical copy hash (first 16)  Match
+  -  -------------------------   ------------------------------  -----
+  1  98b27d985bd60b6c           98b27d985bd60b6c              YES
+  2  a0d4be29c29866d6           a0d4be29c29866d6              YES
+  3  e5c8a6bd4ceaa1a7           e5c8a6bd4ceaa1a7              YES
+  4  96b3fb73c2c9b645           96b3fb73c2c9b645              YES
+  5  e8a37b495a0bf355           e8a37b495a0bf355              YES
+  6  91685f927b82ac1b           91685f927b82ac1b              YES
+
+Full hashes:
+
+  video-01-lighthouse-720p.mp4
+    98b27d985bd60b6cbbb0f685d8c4e1743828aae39fa899286cfcccd432d671b0
+  video-02-abstract-motion-720p.mp4
+    a0d4be29c29866d64542d4820884187a03f87f001cebd7fa3b9f6573a157f49f
+  video-03-library-720p.mp4
+    e5c8a6bd4ceaa1a796f7e2df39f6f5ab0dd973f741948bf0cfe77577673927df
+  sigmamusicart-cinematic-documentary-piano-162733
+    96b3fb73c2c9b645c5bfefb356d6a59794b9b1dd2afd3bed9dbad65c886357fb
+  audiovisuaiseu-ocean-waves-sound-02-321572
+    e8a37b495a0bf3550fe3bd70282406d2721e6332864e79a7ac8872c8391c65f9
+  universfield-soft-interface-click-126517
+    91685f927b82ac1ba8c18e9f81461088970ca32cd202aef026cfb8599e3ec81d
+  file_0000000006a08208ac1e0c0cad026e69.png
+    fec791a0f07e6e3aaf0a52f01ad7ed7648167aaac566d00132dc01c7548c1471
+
+Blob-level comparison (git rev-parse HEAD:<path>) - the decisive measurement:
+
+  #  Root blob (first 12)   Canonical blob (first 12)  Result
+  -  --------------------   -------------------------  ------------------------
+  1  1fa472c34cad           1fa472c34cad               SAME BLOB (stored once)
+  2  65b5f36c875d           65b5f36c875d               SAME BLOB (stored once)
+  3  8463c210d7c5           8463c210d7c5               SAME BLOB (stored once)
+  4  94c8c478fa19           94c8c478fa19               SAME BLOB (stored once)
+  5  4ba3d51d9029           4ba3d51d9029               SAME BLOB (stored once)
+  6  f0e1e04fd4bc           f0e1e04fd4bc               SAME BLOB (stored once)
+
+Consequence: Git's content-addressed store holds one copy of each payload. The
+14,778,460 bytes exist twice in the CHECKOUT and once in the OBJECT DATABASE.
+This is the single most important fact in this audit, because it means the
+duplication is not costing Git or GitHub anything at all.
+
+Cross-check supporting that conclusion: 277 blobs hold 70,826,541 bytes, while
+the working tree holds 83,808,199 bytes of files - the difference is exactly the
+shape you expect when duplicated payload is counted twice on disk but once in
+Git, with tree/commit overhead and directory metadata on top.
+
+--------------------------------------------------------------------------------
+4. REFERENCE AND WORKFLOW ANALYSIS - IS THE ROOT COPY REQUIRED?
+--------------------------------------------------------------------------------
+
+Search method: every root filename was searched as a literal string across the
+whole working tree, excluding .git and node_modules, covering .html, .css, .js,
+.cjs, .txt, .md and the test tooling.
+
+  1-3  video-0N-...mp4
+       Referenced by:
+         tools/verify-media.js            (asserts existence + byte-identity)
+         assets/media/ASSET-CREDITS.txt   (documents the originals as preserved)
+         reports/PHASE-9-HANDOVER.txt     (historical record)
+         reports/PHASE-10-MEDIA-INTEGRATION-HANDOVER.txt
+         reports/REPOSITORY-ZIP-CLEANUP-REPORT.txt
+       Not referenced by: any HTML page, CSS file, application script, README
+       section, workflow file or deployment configuration.
+
+  4-6  extensionless audio
+       Same set of referencing files. Additionally, verify-media.js section 8
+       asserts that ASSET-CREDITS.txt names each original upload filename, so the
+       strings must stay in the credits document even if the files were removed.
+
+  file_0000000006a08208ac1e0c0cad026e69.png
+       Referenced only by two report files. No tool, page or credits entry.
+
+Is the root copy required by the original media workflow? Yes, in a specific and
+narrow sense. tools/verify-media.js section 2 is titled "ORIGINAL UPLOADS
+PRESERVED" and performs, for each of the six pairs:
+
+    var ok = exists(original) && exists(copy) && sha(original) === sha(copy);
+    check(original + ' preserved byte-identical to ' + copy, ok, ...);
+
+That is six assertions that fail if a root original is deleted, plus the section
+8 assertion that the credits document still names all six originals. Because
+tools/verify-all.js aggregates that suite, deleting the root copies today would
+take the project from "14 of 14 suites passed" to a failing run.
+
+This is a deliberate Phase 10 preservation contract, stated in
+assets/media/ASSET-CREDITS.txt section 4: the uploads "remain in the repository
+root, unchanged and byte-identical to the copies in assets/media/ ... Removing
+them is a separate owner decision, and nothing in the application references the
+root copies."
+
+So the audit agrees with the application side of that sentence and disagrees with
+nothing: the copies are application-dead but test-live.
+
+--------------------------------------------------------------------------------
+5. GIT HISTORY STORAGE FINDINGS
+--------------------------------------------------------------------------------
+
+5.1 Size and packing
+
+  .git                                   68,738,732 bytes  (65.6 MiB)
+  loose objects (700)                    67.46 MiB
+  single pack (153 objects)              116.59 KiB
+
+  Nearly all object storage is loose rather than packed. That is a local
+  housekeeping observation, not a repository defect: GitHub repacks on its side,
+  so this figure says nothing about GitHub's storage for the repository.
+
+5.2 Largest objects in history
+
+  24,986,810  THE_WRONG_SCRIPT_Room_Identity_Visual_Reference_Pack.zip  (protected)
+   4,493,169  assets/media/video/abstract-motion.mp4
+   4,337,580  assets/media/audio/cinematic-piano.mp3
+   3,384,544  assets/media/room-identity-references/05_cosmic_environment_alternate.png
+   3,378,000  assets/media/room-identity-references/04_lobby_environment_reference.png
+   3,334,788  assets/media/room-identity-references/02_eleven_room_environment_reference_board.png
+   3,332,352  assets/media/audio/ocean-waves.mp3
+   3,203,210  assets/media/room-identity-references/07_cosmic_portal_environment.png
+   3,142,202  assets/media/room-identity-references/06_cosmic_environment_night.png
+   3,088,847  assets/media/room-identity-references/08_visual_universe_overview.png
+   2,859,025  assets/media/room-identity-references/01_room_identity_board_with_media_controller.png
+   2,782,800  assets/media/room-identity-references/03_lobby_interface_mood_reference.png
+   2,714,354  file_0000000006a08208ac1e0c0cad026e69.png
+   1,586,732  assets/media/video/lighthouse.mp4
+     982,652  assets/media/video/library.mp4
+      45,975  assets/media/audio/interface-click.mp3
+      43,094  assets/media/video/lighthouse.jpg
+      ...then text: reports (38 KB, 34 KB, 32 KB, 31 KB) and the rest.
+
+  Note what is absent: no root-level video or audio path appears in this list.
+  Each payload is listed once, under its assets/media/ path, because the root
+  copy is the same blob. That is the direct evidence for section 3's conclusion.
+
+  The eight room-identity PNGs (about 25.2 MB combined) are extracted reference
+  material from the protected ZIP and are working assets.
+
+5.3 Historical and deleted blobs
+
+  git log --all --diff-filter=D --name-only   ->  NO DELETED PATHS AT ALL
+
+  Nothing has ever been deleted from this repository. There is therefore no
+  orphaned or superseded binary litter in history: no old video version, no
+  replaced archive, no abandoned PNG.
+
+  Versions per large path (git log --all -- <path> | wc -l):
+    THE_WRONG_SCRIPT_Room_Identity_...zip                        1
+    video-02-abstract-motion-720p.mp4                            1
+    assets/media/video/abstract-motion.mp4                       1
+    file_0000000006a08208ac1e0c0cad026e69.png                    1
+    assets/media/room-identity-references/01_...png              1
+
+  Each binary has exactly one revision. The only files with many revisions are
+  reports and HTML, which are small.
+
+  Commits that introduced binary media:
+    ee977d0  Add files via upload          (the six root originals)
+    0219a6c  Add uploaded file ...png      (the root PNG)
+    4c7c49c  Add files via upload          (the reference ZIP)
+    a440c30, cc668ed  AppJet agent updates (organised copies and references)
+
+5.4 Is GitHub storage actually being affected?
+
+  Not by the duplication, and not by any avoidable object.
+
+  - Duplicated payload costs GitHub nothing, because identical content is one
+    blob. GitHub's repository size is derived from reachable objects in its
+    packfiles, not from checkout duplication.
+  - Reachable objects total roughly 68 MB. GitHub's documented guidance is to
+    keep repositories under 1 GB (with a soft warning well above that), and it
+    enforces a 100 MB limit per file. The largest file here is 24.99 MB, and
+    every other binary is under 4.5 MB.
+  - No Git LFS is in use and none is needed: no file approaches the limit, and
+    no .gitattributes exists.
+  - There are no deleted or superseded assets to purge, so the classic
+    "history holds a 200 MB video we removed" problem does not exist here.
+
+  In short: this repository is small, clean, and not being penalised for its
+  structure. Storage reduction here is an optimisation of the checkout, not a
+  rescue of the repository.
+
+--------------------------------------------------------------------------------
+6. DEPLOYMENT AND APPLICATION DEPENDENCY FINDINGS
+--------------------------------------------------------------------------------
+
+6.1 Deployment configuration
+
+  - No .github directory exists, so there is no Pages workflow, no Actions
+    pipeline and no deploy job in the repository.
+  - No CNAME file, so no custom domain is configured in the tree.
+  - No .gitattributes, no LFS configuration, no package manifest, no build step.
+  - No deployment currently exists for this project (deployment record: none).
+  - The site is served as static files, so every asset path is resolved by the
+    web server against the file tree.
+
+6.2 Relative path correctness
+
+  The three pages that load video use root-relative paths
+  (assets/media/video/...), which resolve the same way from any route depth on a
+  static host serving the repository root. The root-level uploads play no part in
+  that resolution: no page constructs a path to them.
+
+6.3 AppJet-specific dependencies
+
+  None. There is no manifest, no environment variable, no asset pipeline and no
+  server-side component. Nothing in the hosting layer can reference a file the
+  application never names.
+
+6.4 Would removing the root duplicates break functionality?
+
+  The live site: no. No page, style or script loads them, so the rendered
+  experience would be byte-for-byte identical.
+
+  The verification suite: yes. Six byte-identity assertions in
+  tools/verify-media.js section 2, plus the section 8 credits assertions, depend
+  on the originals existing. verify-all.js aggregates that suite, so the
+  documented "all suites pass" state would break.
+
+  The documentation: yes, in the sense that ASSET-CREDITS.txt section 4 states
+  the originals are preserved, and would become false.
+
+  Preservation of evidence: the byte-identical originals are the project's only
+  proof that the integrated copies match what the owner supplied. That matters
+  because the licence status of all six assets is still unresolved (see
+  ASSET-CREDITS.txt): if the owner later has to reconcile a source or licence,
+  the untouched original is the reference point.
+
+--------------------------------------------------------------------------------
+7. RECOMMENDED SAFE CLEANUP CANDIDATES
+--------------------------------------------------------------------------------
+
+No candidate is safe to remove today with zero side effects. The findings are
+grouped by what would be required, not by what is desirable.
+
+7.1 Safe now, no further approval needed
+    NONE. Every deletion candidate is either protected, application-live, or
+    asserted by a passing test.
+
+7.2 Safe after an authorised test and documentation change
+    The six root uploads - 14,778,460 bytes of checkout duplication.
+
+    A single, small, reviewable change would release them:
+      a) delete the six root files;
+      b) replace verify-media.js section 2 with an assertion that the
+         assets/media/ copies are intact and that the originals are recorded in
+         ASSET-CREDITS.txt (rather than present on disk);
+      c) update ASSET-CREDITS.txt section 4 to record that the originals were
+         retired on the owner's instruction, with their SHA-256 values retained
+         so provenance survives;
+      d) record the decision in a handover report.
+
+    Effect: working tree -14.09 MiB. Git history: 0 bytes. GitHub: 0 bytes.
+    Provenance: retained as hashes rather than bytes.
+
+    This is the only meaningful working-tree saving available, and it is a
+    documentation-and-policy decision rather than a technical one.
+
+7.3 Worth an owner decision, not recommended for removal
+    file_0000000006a08208ac1e0c0cad026e69.png - 2,714,354 bytes, unique content,
+    no application reference, mentioned only in two reports. It is not a
+    duplicate, so removing it destroys the only copy of that image in the
+    checkout (the blob would remain in history). If the owner confirms it has no
+    ongoing purpose, it is the cleanest single-file removal candidate in the
+    repository. If its purpose is unknown, it should stay.
+
+7.4 Housekeeping with no storage consequence for GitHub
+    The local clone holds 700 loose objects (67.46 MiB) against a 116 KiB pack.
+    `git gc` / `git repack` would consolidate them locally. Because the payload
+    is already-compressed media, the gain is small and unquantified without
+    running it, and it changes nothing about GitHub's storage or the deployed
+    site. Not performed here, because this audit authorises no repository
+    mutation.
+
+7.5 Explicitly NOT recommended
+    - Removing the reference ZIP (protected, and the source of the eight
+      reference PNGs).
+    - Any history rewrite. See section 9.
+
+--------------------------------------------------------------------------------
+8. ESTIMATED STORAGE SAVINGS
+--------------------------------------------------------------------------------
+
+Working-tree savings (checkout size, what a clone costs on disk):
+
+  Action                                        Saving            Confidence
+  -------------------------------------------   ---------------   ----------
+  Remove six root duplicates (with 7.2)         14,778,460 B      measured
+                                                (14.09 MiB)
+  Remove the root PNG as well (7.3)              2,714,354 B      measured
+                                                (2.59 MiB)
+  Both together                                 17,492,814 B      measured
+                                                (16.68 MiB)
+  of the current 83,808,199 B worktree          -> 20.9% reduction
+
+Git-history savings:
+
+  Removing the six duplicates                     0 B              certain
+    (already a single blob per payload - no history change is possible)
+
+  Removing the root PNG, no rewrite               0 B              certain
+    (blob stays in history; only the checkout shrinks)
+
+  Removing the root PNG via history rewrite       2,714,354 B      measured
+    (not recommended: see section 9)
+
+  Removing the reference ZIP via history rewrite 24,986,810 B      forbidden
+    (protected asset - not authorised)
+
+  Superseded report versions via rewrite          negligible       certain
+    (no deleted paths exist; the largest text blob is 38 KB)
+
+GitHub savings:
+
+  Working-tree deletions                          0 B              certain
+    GitHub measures reachable objects, not checkout duplication.
+
+  Any of the above without a rewrite              0 B              certain
+
+  A history rewrite touching the ZIP + PNG        up to ~27.7 MB     not
+                                                                     recommended
+
+Summary of the honest position: the only real, measured saving available is
+14.78 MiB (or 17.49 MiB including the PNG) of CHECKOUT size, and it is a
+policy decision rather than a technical cleanup. There is no history bloat to
+reclaim, and GitHub is not being charged for the duplication.
+
+--------------------------------------------------------------------------------
+9. RISKS AND ROLLBACK CONSIDERATIONS
+--------------------------------------------------------------------------------
+
+R1  Removing the root duplicates without updating the tests breaks the suite.
+    Risk: medium if done casually, zero if done as the reviewed change in 7.2.
+    Mitigation: change the assertion and the credits text in the same commit;
+    the failure would be immediate and obvious (verify-media.js section 2), not
+    silent.
+
+R2  Losing the provenance originals.
+    Risk: low, mitigated. The integrated copies remain, and their SHA-256 values
+    can be recorded so the mapping from original upload to integrated copy stays
+    auditable. The bytes are also still in Git history even after removal from
+    the working tree.
+
+R3  Deleting the root PNG destroys unique content.
+    Risk: real. It is not duplicated anywhere, and it is not referenced by the
+    application. Its blob would remain in history, so recovery is possible with
+    `git checkout <commit> -- <path>` - but only while history is intact.
+
+R4  History rewriting.
+    Risk: high, and it is the only way to reclaim the ZIP or PNG bytes from
+    history. Consequences: every existing clone and fork breaks; the audit trail
+    in reports/ (which references specific commit hashes throughout) stops
+    resolving; force-push is required, which this project has never done; and
+    the ZIP is a protected asset whose presence in history is intentional.
+    Recommendation: do not rewrite. The ceiling is ~27.7 MB on a 68 MB object
+    store, against a documented 1 GB guidance limit - a poor trade for
+    irreversible risk to the record.
+
+R5  Repacking the local clone.
+    Risk: none to content, but it is a mutation of .git and this audit is
+    read-only. If ever run, verify a clean tree and a passing suite afterwards.
+
+Rollback summary:
+
+  Deleted working-tree file, history intact  -> `git checkout <rev> -- <path>`
+  Deleted and committed, history intact      -> `git revert <commit>`
+  Report-only commit                         -> `git revert <commit>`
+  History rewritten                          -> no clean rollback; only a mirror
+                                                or another clone can restore the
+                                                old objects
+
+  Because nothing in this audit deletes anything, no rollback is currently
+  required: the repository is exactly as it was found, apart from this report.
+
+--------------------------------------------------------------------------------
+10. WHAT WAS NOT DONE, AND WHY
+--------------------------------------------------------------------------------
+
+  - No file was deleted, moved or renamed.
+  - No commit was amended and no history was rewritten, filtered or pruned.
+  - No gc, repack or prune was run.
+  - No branch was created, merged or force-pushed.
+  - No dependency, manifest, framework or configuration was introduced.
+  - /film/ was not touched. `git diff HEAD -- film/` remains empty.
+  - The "tws" key and every other save key were not read, written or migrated;
+    this audit only listed file and object sizes.
+  - Nothing was deployed.
+
+Limitations of this audit:
+
+  1. GitHub's own storage figure is not visible from this workspace. The ~68 MB
+     reachable-object figure is computed locally; GitHub's packfile size may
+     differ slightly while measuring the same content.
+  2. The repack saving in 7.4 is described qualitatively. It was not measured,
+     because measuring it would require mutating .git.
+  3. The root PNG's purpose could not be established from the repository: it has
+     no documented role and no reference outside two reports. That is a question
+     for the owner, not a finding this audit can close.
+  4. File-type identification relied on the `file` utility and SHA-256, not on
+     decoding every frame or sample of the media.
+  5. No browser or deployment check was needed: this audit changes no served
+     file, and the suite run below confirms the served application is unchanged.
+
+--------------------------------------------------------------------------------
+11. VERIFICATION PERFORMED FOR THIS AUDIT
+--------------------------------------------------------------------------------
+
+Command, run from the repository root after this report was written:
+
+    node tools/verify-all.js
+
+  Result:  exit code 0
+  Summary: 14 of 14 suites passed, RESULT all checks passed (46)
+
+    PASS  nav              PASS  archive
+    PASS  story            PASS  creator-studio
+    PASS  lamplight        PASS  media
+    PASS  signal-path      PASS  ambience
+    PASS  gallery          PASS  archive-ui
+    PASS  social-room      PASS  gallery-ui
+                           PASS  social-room-ui
+                           PASS  creator-studio-ui
+
+  The media suite is the one that carries the six byte-identity assertions
+  described in section 4. It passes because nothing was deleted.
+
+Preservation confirmations:
+
+  film/ unchanged                git diff HEAD -- film/  = 0 lines
+  save keys                      not accessed by this audit
+  reference ZIP                  unchanged (24,986,810 bytes)
+  assets/media                   40,056,154 bytes, untouched
+  working tree after commit      clean
+
+Dependency scan: not_applicable - no package manifest, lockfile or resolved
+dependencies (0 packages, 0 findings). That is an empty scan, not a security
+certification of the source, runtime or hosting.
+
+Environment: Chromium-driven suites only; no physical device, Firefox, Safari,
+Edge or assistive technology was involved. Nothing in this audit depends on
+them.
+
+--------------------------------------------------------------------------------
+12. FINAL RECOMMENDATION - THREE CATEGORIES
+--------------------------------------------------------------------------------
+
+A. SAFE TO REMOVE FROM THE CURRENT WORKING TREE
+   Nothing.
+
+   No file in this repository can be deleted today without breaking either a
+   protected asset, a live application reference, or a passing verification
+   assertion. The six root duplicates are the only realistic candidates and they
+   are held in place by tools/verify-media.js section 2, which exists precisely
+   to guarantee they stay.
+
+B. REQUIRES ADDITIONAL INVESTIGATION
+   1. The six root uploads - 14,778,460 bytes.
+      Removable as a package with a small authorised change to verify-media.js
+      section 2 and ASSET-CREDITS.txt section 4 (section 7.2). Saves 14.09 MiB of
+      checkout, 0 bytes of history, 0 bytes of GitHub storage. The decision is
+      about whether byte-identical provenance originals are still wanted now
+      that their SHA-256 values could carry the same proof.
+
+   2. file_0000000006a08208ac1e0c0cad026e69.png - 2,714,354 bytes.
+      Unique content with no application reference and no documented purpose.
+      Needs an owner statement that it has no ongoing role before it can be
+      considered. It is not a duplicate, so this is a real content decision.
+
+   3. Local repacking of 700 loose objects.
+      Housekeeping only. No effect on GitHub, the site or the history.
+
+C. REQUIRES EXPLICIT APPROVAL FOR GIT HISTORY REWRITING
+   1. The reference ZIP - 24,986,810 bytes. PROTECTED. Recommend keeping it, and
+      recommend not rewriting history to remove it.
+   2. The root PNG - 2,714,354 bytes, only if it were ever judged worthless.
+      The ceiling is ~27.7 MB against a 68 MB object store and a 1 GB guidance
+      limit.
+   3. Recommendation: do not rewrite history at all. The gain is small, the loss
+      is the audit trail this project has deliberately built (every report cites
+      commit hashes), and every clone would break.
+
+Overall: THE WRONG SCRIPT's storage position is healthy. The duplication is a
+checkout cosmetic, not a repository problem. The highest-value action is not
+deletion at all - it is resolving the unresolved media licences recorded in
+assets/media/ASSET-CREDITS.txt, which is the only thing currently preventing
+those six assets from doing useful work.
+
+================================================================================
+AUDIT STATUS: COMPLETE - NOTHING DELETED - NO HISTORY REWRITTEN - AWAITING
+OWNER DECISION ON CATEGORY B
+================================================================================
