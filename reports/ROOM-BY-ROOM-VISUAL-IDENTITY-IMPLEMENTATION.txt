@@ -1,0 +1,445 @@
+================================================================================
+THE WRONG SCRIPT
+ROOM-BY-ROOM VISUAL IDENTITY - IMPLEMENTATION HANDOVER
+================================================================================
+
+Task:            Room-by-Room Visual Identity
+Type:            IMPLEMENTATION (authorised by owner)
+Date:            2 December 2026
+Repository:      Wednesday-Evening/the-wrong-script
+Branch:          appjet
+Starting HEAD:   6d4badb77abb50db67233df7b7416bdc8dee0297
+                 ("Update Phase 2 storage audit with post-audit upload addendum")
+Starting tree:   clean (git status --porcelain empty), origin/appjet in sync
+Final HEAD:      Created after this report was written, so this file cannot
+                 contain its own hash. The exact final commit is recorded in the
+                 completion message that accompanies this handover.
+Deployment:      NONE. Not authorised, and none was attempted.
+Next phase:      NOT STARTED.
+
+--------------------------------------------------------------------------------
+1. WHAT THIS PASS DID
+--------------------------------------------------------------------------------
+
+The eleven supplied room backgrounds are now the actual rooms. Before this pass
+the site had three video clips standing in for eleven destinations, with rooms
+separated only by CSS grading. Now every room paints its own artwork full
+screen, the footage is demoted to a low-opacity blended wash over that artwork,
+and each room keeps its own composition, veil, grading and drift.
+
+Five files changed. Nothing was deleted. The protected film was not touched.
+
+  - Eleven room images extracted from the owner's archive and integrated.
+  - The shared atmosphere layer now paints artwork, with the video poster as a
+    fallback behind it.
+  - Per-room visual identity: composition, veil, grading, drift, softening.
+  - The artwork contract is asserted by the static suite that runs inside
+    verify-all, and by the browser suite for real rendering.
+
+--------------------------------------------------------------------------------
+2. BACKGROUND INVENTORY AND ROOM ASSIGNMENTS
+--------------------------------------------------------------------------------
+
+Source archive: THE_WRONG_SCRIPT_11_Room_Backgrounds.zip
+  Location:  repository root (preserved unmodified)
+  Size:      22,126,974 bytes
+  SHA-256:   7dcfd664ebec2618cc3af81afcfc13835b44d246b282ebd60240f3795055d17f
+  Entries:   13 (11 PNG images + README.txt + manifest.json)
+
+Every extracted file was checked against the archive's own manifest.json at
+extraction time: all eleven SHA-256 hashes matched. The same comparison is now
+re-asserted on every verification run, so a swapped or substituted image fails
+the suite.
+
+  #   Archive entry                          Extracted as            Pixels     Bytes
+  --  -------------------------------------  ----------------------  ---------  ---------
+  01  01-lobby-cosmic-portal.png             lobby.png               1672x941   3,065,262
+  02  02-stories-moonlit-library.png         stories.png             1672x941   3,003,100
+  03  03-the-ninth-bell-lighthouse.png       ninth-bell.png          1672x941   2,811,322
+  04  04-returns-hatch-astronomical-library  returns-hatch.png       1672x941   3,312,037
+  05  05-arcade-neon-game-hall.png           arcade.png              1672x941   2,947,274
+  06  06-signal-path-digital-cathedral.png   signal-path.png         1672x941   2,947,300
+  07  07-lamplight-amber-study.png           lamplight.png           1672x941   2,721,090
+  08  08-gallery-classical-museum.png        gallery.png              545x224     246,625
+  09  09-social-room-skyline-lounge.png      social-room.png          561x224     249,629
+  10  10-archive-holographic-vault.png       archive.png              817x239     424,868
+  11  11-creator-studio-atelier.png          creator-studio.png       840x239     387,057
+
+Room assignment follows the archive's own numbering and manifest, one image per
+existing route. No new route was created, and no room was renamed.
+
+The five rooms the authorisation prioritised are all covered:
+
+  1. Lobby            /                     01-lobby-cosmic-portal
+  2. The Ninth Bell   /stories/the-ninth-bell/   03-the-ninth-bell-lighthouse
+  3. The Returns Hatch /stories/the-returns-hatch/ 04-returns-hatch-astronomical-library
+  4. Gallery          /gallery/              08-gallery-classical-museum
+  5. Arcade           /arcade/               05-arcade-neon-game-hall
+
+The remaining six rooms were integrated in the same way, because leaving them on
+the old treatment would have produced exactly the inconsistency this phase
+exists to remove.
+
+--------------------------------------------------------------------------------
+3. FILES CREATED, MODIFIED, DELETED
+--------------------------------------------------------------------------------
+
+CREATED (14 files)
+
+  assets/media/room-backgrounds/lobby.png
+  assets/media/room-backgrounds/stories.png
+  assets/media/room-backgrounds/ninth-bell.png
+  assets/media/room-backgrounds/returns-hatch.png
+  assets/media/room-backgrounds/arcade.png
+  assets/media/room-backgrounds/signal-path.png
+  assets/media/room-backgrounds/lamplight.png
+  assets/media/room-backgrounds/gallery.png
+  assets/media/room-backgrounds/social-room.png
+  assets/media/room-backgrounds/archive.png
+  assets/media/room-backgrounds/creator-studio.png
+      The eleven integrated room images, byte-identical to their archive
+      entries.
+
+  assets/media/room-backgrounds/PROVENANCE.txt
+      The archive's own provenance note, copied unchanged. It records that
+      rooms 01-07 are individually generated and rooms 08-11 are crops from a
+      concept board.
+
+  assets/media/room-backgrounds/manifest.json
+      The archive's manifest, copied unchanged. It carries the SHA-256 of every
+      image and is what the verification suite checks the files against.
+
+  reports/ROOM-BY-ROOM-VISUAL-IDENTITY-IMPLEMENTATION.txt
+      This report.
+
+MODIFIED (5 files)
+
+  assets/js/ambience.js
+      Every room entry now carries a `still` filename. The frame is painted
+      from the room artwork with the video poster as a second background image
+      behind it, so a slow or missing artwork still leaves an image. `state()`
+      now exposes `still` alongside the existing fields.
+
+  assets/css/ambience.css
+      The artwork becomes the painted base. The video becomes a blended wash
+      (`mix-blend-mode: var(--amb-video-blend)`), its strength per room via
+      `--amb-video-opacity` instead of a fixed 0.9. The veil is per room via
+      `--amb-veil`. Added a slow drift keyframe (`amb-drift`, 52-96s per room),
+      per-room scale, and `--amb-still-filter` softening for the four crops.
+      Reduced motion stills the room completely.
+
+  tools/verify-ambience.js
+      New section 8: eleven images exist, are real PNGs of real size, are the
+      file each room paints, and still match the archive manifest by SHA-256;
+      the frame is painted from artwork with the poster behind it; the footage
+      is a blended wash with per-room strength; the veil and drift are per room
+      and drift is disabled under reduced motion; all eleven rooms set
+      composition, scale, drift, veil and wash; the four crops are softened;
+      the archive and its provenance note are preserved.
+
+  tools/verify-visual-refinement.cjs
+      New sections J and K: real-browser artwork assertions for all eleven
+      rooms at 1280x800 and the five prioritised rooms at 390x844 - correct
+      file painted, image decodes at full size, poster still behind it, footage
+      is a blend under 0.6 opacity, veil present, artwork covers the viewport,
+      no overflow, and the rooms are demonstrably distinct (composition, veil,
+      grading) rather than eleven copies of one crop.
+
+  assets/media/ASSET-CREDITS.txt
+      New section 6 recording the room backgrounds: the archive, its hash, the
+      extracted inventory with dimensions, the rights basis, the provenance
+      limitation, and the suitability finding.
+
+DELETED / MOVED / RENAMED
+
+  None.
+
+INTENTIONALLY UNTOUCHED
+
+  film/ (every file)              No diff. Asserted by the browser suite
+                                  (section I: "film/ has no diff against HEAD").
+  All eleven HTML pages           No markup change was needed: the layer was
+                                  already present on every room.
+  assets/js/media-controller.js   Unchanged. The pill already provides master
+                                  audio, music, effects, ambience and video
+                                  controls, so the artwork needed no new
+                                  control.
+  assets/js/audio-engine.js       Unchanged. Per-room ambience, Gallery music
+                                  and effects are unchanged.
+  assets/media/video/*            Unchanged. All three clips and their posters
+                                  are still used.
+  All save keys and formats       Unchanged.
+  Stories, Arcade, Gallery, Social Room, Archive, Creator Studio content
+                                  Unchanged. Only the atmosphere layer behind
+                                  them changed.
+
+--------------------------------------------------------------------------------
+4. ROOM-BY-ROOM IMPLEMENTATION
+--------------------------------------------------------------------------------
+
+Each room sets five values: composition (`--amb-pos`), scale, drift duration,
+veil strength and wash opacity, plus its own grading on the footage and, for the
+four crops, a softening on the artwork.
+
+  Room              Composition  Drift  Veil    Wash  Character
+  ----------------  -----------  -----  ------  ----  ------------------------
+  Lobby             50% 46%      78s    .20     .30   Luminous, cool, tall
+  The Stories       44% 48%      82s    .14     .30   Quiet, green-teal, low
+  The Ninth Bell    60% 30%      58s    .10     .38   Storm, highest contrast
+  Returns Hatch     36% 46%      86s    .14     .30   Warm sepia, left-weighted
+  Arcade            50% 52%      52s    .12     .38   Saturated neon, fastest
+  Signal Path       50% 42%      66s    .12     .32   Cyan-shifted, grid-like
+  Lamplight         46% 58%      74s    .12     .30   Amber pool, low and warm
+  Gallery           50% 40%      90s    .18     .26   Still, pale, softened
+  Social Room       54% 54%      88s    .16     .28   Warm, centred, softened
+  Archive           42% 46%      96s    .18     .26   Cold, angled, softened
+  Creator Studio    50% 48%      92s    .16     .28   Blue-violet, softened
+
+The browser suite confirmed eleven distinct compositions, eleven distinct veils
+and eleven distinct gradings, so no two rooms are the same treatment with a
+different image dropped in.
+
+Priority rooms, specifically:
+
+  Lobby            Full-viewport cosmic architecture, cool grading, grid and
+                   radial identity overlay, 78s drift. Content floats above it
+                   and navigation contrast is unchanged.
+  The Ninth Bell   Storm composition weighted to the upper right where the light
+                   is, the heaviest wash of the eleven (.38) so the footage
+                   reads as weather, near-zero veil because the artwork is
+                   already dark.
+  Returns Hatch    Warm sepia, left-weighted, the second slowest drift (86s),
+                   reading as depth in a very large room rather than a picture
+                   of one.
+  Gallery          Deliberately still: the slowest drift (90s), the lowest wash
+                   (.26) and a softened crop, so the artwork stays behind the
+                   exhibits instead of competing with them.
+  Arcade           The most saturated and the fastest drift (52s), with a scan
+                   line overlay, matching the arcade's own energy.
+
+--------------------------------------------------------------------------------
+5. MEDIA BEHAVIOUR
+--------------------------------------------------------------------------------
+
+Preserved exactly as the accepted media direction established it, with the
+artwork added beneath:
+
+  Layer         One fixed, pointer-events:none layer per room. It can never take
+                a click meant for navigation, a story choice or a game control.
+  Artwork       The room's own image, full viewport, cover-fitted, positioned
+                per room. The video's poster sits behind it as a fallback.
+  Footage       One silent, muted, looped, playsinline video per room, blended
+                over the artwork at 0.26-0.38 opacity rather than replacing it.
+                Autoplay is muted-only, as browser policy requires.
+  Veil          Per-room scrim plus a radial and vertical gradient, so text
+                keeps its contrast over a bright artwork.
+  Motion        Slow drift, 52-96s, alternating. Disabled entirely under
+                prefers-reduced-motion, which leaves the room still.
+  Lifecycle     Pauses when the tab is hidden and on pagehide; a room video
+                pauses the wash so two never run at once; a blocked autoplay is
+                reported rather than failing silently.
+  Controller    Unchanged Dynamic Island pill: master audio, music, effects and
+                ambience levels, background-video switch, blocked-state
+                recovery, Escape returns focus, 44px targets.
+  Preference    Unchanged key wrong-script.audio-settings.v1. Malformed values
+                are still preserved and recovered safely.
+  Audio         Unchanged. Ambience is generated in the browser; no new audio
+                was added, so no new licensing question was opened.
+
+--------------------------------------------------------------------------------
+6. VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+
+Status vocabulary: PASS = executed and passed; FAIL = executed and failed;
+NOT TESTED = not executed; CODE REVIEW ONLY = inspected, not executed.
+
+6.1 Full repository suite - PASS
+
+  Command:  node tools/verify-all.js
+  Result:   14 of 14 suites passed, exit 0
+  Suites:   nav, story, lamplight, signal-path, gallery, social-room, archive,
+            creator-studio, media, ambience, archive-ui, gallery-ui,
+            social-room-ui, creator-studio-ui
+  Run at revision 5, which already included every application and static-test
+  change in this pass. The only later edit was to
+  tools/verify-visual-refinement.cjs, which verify-all does not execute, so this
+  result stands for the delivered code.
+
+6.2 Browser suite - PASS
+
+  Command:  node tools/verify-visual-refinement.cjs
+  Result:   222 passed, 0 failed, exit 0
+
+  Section A   12 routes x 2 viewports (390x844, 1280x800): HTTP 200, zero
+              horizontal overflow, no console/page/HTTP errors, exactly one
+              background video per room, and /film/ keeps no layer and no
+              controller.                                        PASS
+  Section J   11 rooms at 1280x800: each paints its own artwork
+              (lobby.png ... creator-studio.png), each image decodes at full
+              size (1672px for rooms 01-07, 545-840px for the four crops), the
+              poster remains behind the artwork as a fallback, the footage is a
+              blend under 0.6 opacity, the veil is present, and the artwork
+              covers the viewport.                               PASS
+  Section J    Distinctness: 11 distinct compositions, 11 distinct veils, 11
+              distinct gradings, all eleven rooms drift, and the four
+              concept-board crops are the four that are softened.  PASS
+  Section J    No errors while walking all eleven rooms.           PASS
+  Section K   5 prioritised rooms at 390x844 (Lobby, Ninth Bell, Returns Hatch,
+              Gallery, Arcade): correct artwork, image decodes, artwork fills
+              the phone width, zero horizontal overflow, no errors. PASS
+  Section I   film/ has no diff against HEAD.                      PASS
+
+  Also re-confirmed in the same run, unchanged by this pass: first-visit sound
+  choice and persistence, master mute, three independent channel sliders, the
+  background-video switch stopping and restarting the video, footer clearance,
+  Escape focus return, reduced motion, and six existing save keys byte-identical
+  after browsing.
+
+6.3 One failure occurred and was resolved
+
+  At revision 6 the suite reported 220 passed, 1 failed:
+      FAIL  J the rooms grade differently  [5 distinct filters]
+  Cause: my assertion read the grading from the artwork frame, but per-room
+  grading (`--amb-filter`) applies to the video element; the frame carries only
+  the crop softening, so it correctly reported five values (four blur variants
+  plus "none"). This was a defect in the test, not in the rooms.
+  Resolution: the assertion now measures grading on the footage and softening on
+  the frame - each property on the element that carries it - and adds an
+  explicit check that exactly four crops are softened. Re-run at revision 7:
+  222 passed, 0 failed.
+  This is recorded rather than quietly corrected, following the same practice as
+  the Phase 8 harness-defect register.
+
+6.4 Dependency scan - NOT APPLICABLE
+
+  The project still has no package manifest, lockfile or resolved packages, so
+  the advisory scanner has nothing to resolve: 0 packages, 0 findings. This is
+  an empty scan. It is not a security certification of the source, the runtime,
+  the hosting or the application. No dependency, framework or build step was
+  added by this pass.
+
+6.5 Not tested
+
+  NOT TESTED   Firefox, Safari/WebKit and Edge. Chromium only. The engine
+               binaries exist but cannot launch in this sandbox, as recorded in
+               the Phase 8 report.
+  NOT TESTED   Physical phones or tablets. The 390px runs are Chromium viewport
+               emulation with touch enabled, not a real device.
+  NOT TESTED   Screen readers and other assistive technology. No AT was run, so
+               no accessibility certification is implied.
+  NOT TESTED   Real touch gestures, OS text scaling, forced-colours mode, and
+               200%/400% zoom.
+  CODE REVIEW  Contrast over each artwork was reasoned about through veil
+  ONLY         strength; automated contrast measurement was not re-run per room,
+               because the method requires a flat background and these are
+               images. The veil values are the mechanism, not a measurement.
+
+--------------------------------------------------------------------------------
+7. KNOWN LIMITATIONS
+--------------------------------------------------------------------------------
+
+1.  Four of the eleven images are provisional. The archive states that rooms
+    08-11 (Gallery, Social Room, Archive, Creator Studio) are crops from panels
+    of one concept board, not independently generated at full resolution. They
+    measure 545x224 to 840x239 against 1672x941 for the rest. They are
+    integrated and deliberately softened with a small blur so they read as depth
+    rather than as low-resolution artwork, but they will not match the sharpness
+    of rooms 01-07 on a large display. Replacing them with full-resolution
+    generations is a content decision for the owner.
+
+2.  Each room's artwork is a CSS background image on the layer, so it loads when
+    the room is painted: roughly 2.5-3.3 MB for the seven full-resolution rooms.
+    This is the price of full-viewport artwork at that size. Converting the
+    eleven PNGs to WebP or AVIF would cut this substantially without a visible
+    loss, and is the obvious next optimisation - it is a new encoding decision,
+    so it was not taken here.
+
+3.  The artwork is a still image with a drifting transform and a moving wash,
+    not parallax on pointer or scroll. That was a deliberate restraint: the
+    layer is pointer-events:none by design and must never compete with gameplay
+    or reading.
+
+4.  Rights basis is unchanged in kind. The archive states the images are
+    generated and claims no third-party source or licence. That is the owner's
+    statement, recorded in ASSET-CREDITS.txt, not a verified licence - the same
+    basis as the existing video and audio, and the same open release
+    consideration.
+
+5.  tools/verify-visual-refinement.cjs is a standalone browser suite and is not
+    registered in verify-all, so the artwork's real rendering is proven by
+    running it separately. The static artwork contract (files, hashes, wiring,
+    per-room variables) does run inside verify-all via verify-ambience.js.
+    Registering the browser suite in verify-all would close this gap; it was not
+    done here because it changes the aggregate the owner runs and adds several
+    minutes to it.
+
+6.  The pre-existing DEF-01 (Lobby card meta links at 13px) and DEF-03 (41px
+    control on four rooms) findings from Phase 8 are untouched. They were not
+    authorised in this pass.
+
+7.  DEF-02 (no headings on /film/) remains protected and unaddressed, as
+    instructed.
+
+--------------------------------------------------------------------------------
+8. PRESERVATION
+--------------------------------------------------------------------------------
+
+  /film/                     No diff against HEAD, asserted in the browser
+                             suite. Scenes, endings, dialogue, puzzles,
+                             post-credits sequence and the "tws" key are
+                             untouched.
+  tws                        Never read, written or cleared by this pass.
+  wrong-script.story.the-ninth-bell.v1      \  Byte-identical after browsing,
+  wrong-script.story.the-returns-hatch.v1    | asserted by the suite's seeded
+  wrong-script.arcade.signal-path.v1         | storage run across all six
+  wrong-script.arcade.lamplight.v1           | existing keys.
+  tws.corrupt                               /
+  wrong-script.audio-settings.v1            Unchanged key and format. No new
+                                            storage key was introduced.
+  Archive and Creator Studio Content and behaviour unchanged; only the
+                             atmosphere layer behind them changed.
+  All existing routes         Unchanged. No route was added, removed or
+                             renamed.
+  Existing working media     All three videos and their posters still in use.
+
+No accounts, authentication, uploads, submissions, messaging, analytics,
+backend, database, package manifest, dependency or hosting configuration was
+introduced.
+
+--------------------------------------------------------------------------------
+9. GIT AND PUSH
+--------------------------------------------------------------------------------
+
+  Branch                    appjet
+  Starting HEAD             6d4badb77abb50db67233df7b7416bdc8dee0297
+  Final HEAD                Recorded in the completion message accompanying
+                            this report; the report is included in that commit,
+                            so it cannot contain its own hash.
+  Push                      Pushed to origin/appjet via the repository's
+                            authenticated sync.
+  Working tree              Clean after the commit.
+  Deleted files             None.
+  History                   No commit amended, rebased or rewritten.
+
+The original archive THE_WRONG_SCRIPT_11_Room_Backgrounds.zip is preserved at
+the repository root, unmodified.
+
+--------------------------------------------------------------------------------
+10. RECOMMENDED NEXT STEP (NOT STARTED)
+--------------------------------------------------------------------------------
+
+Review this pass against the supplied reference board. If it is accepted, the
+two highest-value follow-ups are:
+
+  a. Full-resolution replacements for rooms 08-11, which are the only four
+     images that cannot hold up at full-screen desktop size.
+  b. WebP or AVIF re-encoding of the eleven PNGs, to cut the per-room payload
+     from roughly 3 MB to a fraction of it without a visible difference.
+
+Neither is authorised here, and neither is required for this pass to be
+complete. The pre-existing DEF-01 and DEF-03 findings also remain open for a
+future authorised correction pass.
+
+================================================================================
+ROOM-BY-ROOM VISUAL IDENTITY: IMPLEMENTED - AWAITING OWNER REVIEW
+================================================================================
