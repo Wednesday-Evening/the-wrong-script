@@ -1,0 +1,354 @@
+================================================================================
+THE WRONG SCRIPT
+REPOSITORY ZIP STORAGE AUDIT AND SAFE CLEANUP
+Audit report
+================================================================================
+
+Phase:            Repository maintenance - ZIP storage audit
+Status:           AUDIT COMPLETE. NO ARCHIVE DELETED. NOTHING REDUNDANT FOUND.
+Date:             27 November 2026
+Repository:       Wednesday-Evening/the-wrong-script
+Branch:           appjet
+Starting HEAD:    f1d851c9dcf388ddcc0a491c5bee5deb0761f7ec
+                  ("Edit reports/ROOM-IDENTITY-ASSET-EXTRACTION.txt")
+Starting tree:    Clean (git status --porcelain returned no entries)
+Deployment:       NONE. No hosting, domain, DNS or environment change.
+
+--------------------------------------------------------------------------------
+0. OUTCOME IN ONE PARAGRAPH
+--------------------------------------------------------------------------------
+
+The repository contains exactly one ZIP archive, and that archive is the
+Room Identity Visual Reference Pack, which the owner's instruction explicitly
+protects. There is no second archive to duplicate it, no older archive for it to
+supersede, and no "complete backgrounds archive" anywhere in the repository or
+its history. The proposed deletion list is therefore EMPTY, and nothing was
+removed. Under the execution rule supplied with this task - audit first, present
+the proposal, delete only after explicit approval - no approval is required for
+an empty list, and none of the preservation rules were engaged. This report
+records the evidence behind that conclusion rather than a cleanup that did not
+happen.
+
+--------------------------------------------------------------------------------
+1. METHOD
+--------------------------------------------------------------------------------
+
+The audit searched the whole working tree and the whole Git history rather than
+one directory:
+
+  - every file matching *.zip, case-insensitively, outside .git;
+  - every other archive container (*.rar, *.7z, *.tar, *.tar.gz, *.tgz, *.gz,
+    *.zst, *.xz) in case an archive was stored under a different extension;
+  - `git ls-files` for tracked archives;
+  - `git log --all --diff-filter=A --name-only` for every archive ever added on
+    any branch, including ones later deleted;
+  - `unzip -l` on the archive that exists, to check for nested containers and to
+    read its real entry list;
+  - SHA-256 of the archive and of its extracted counterparts, so "duplicate" is
+    decided by content rather than by filename;
+  - a byte-level size accounting of the working tree and of .git.
+
+--------------------------------------------------------------------------------
+2. ZIP INVENTORY (BEFORE ANY CHANGE)
+--------------------------------------------------------------------------------
+
+One archive exists. It is tracked by Git and present in the working tree.
+
+  Path     THE_WRONG_SCRIPT_Room_Identity_Visual_Reference_Pack.zip
+  Location repository root
+  Size     24,986,810 bytes (23.83 MiB)
+  SHA-256  170cbd0216bc9278b60d47eb917c688a9aaadd5d74d62889c58687cb2472da55
+  Contents 9 entries, 25,175,069 bytes uncompressed
+           01_room_identity_board_with_media_controller.png
+           02_eleven_room_environment_reference_board.png
+           03_lobby_interface_mood_reference.png
+           04_lobby_environment_reference.png
+           05_cosmic_environment_alternate.png
+           06_cosmic_environment_night.png
+           07_cosmic_portal_environment.png
+           08_visual_universe_overview.png
+           README-USAGE.txt
+  Nested   none - no archive inside the archive
+  Added    commit 4c7c49c ("Add files via upload"), the only commit that has
+           ever touched this path
+  Purpose  The owner-supplied visual reference pack for the Room-by-Room Visual
+           Identity stage: eight reference images plus the pack's own usage
+           notes. It was audited and extracted in the previous task and its
+           contents are documented in reports/ROOM-IDENTITY-ASSET-EXTRACTION.txt.
+
+That is the complete inventory. No other archive of any format exists in the
+working tree, and no other ZIP has ever been added on any branch.
+
+--------------------------------------------------------------------------------
+3. DUPLICATE ANALYSIS (CONTENT, NOT FILENAME)
+--------------------------------------------------------------------------------
+
+Duplicate detection needs at least two candidates. There is one, so the question
+is decided by absence rather than by comparison: no second archive exists to
+duplicate it, and no file in the repository shares its SHA-256.
+
+  Duplicate archives found:           0
+
+--------------------------------------------------------------------------------
+4. SUPERSEDED ARCHIVE ANALYSIS
+--------------------------------------------------------------------------------
+
+A superseded archive requires an older version and a newer verified replacement.
+
+  Archives superseded by a newer version:   0
+  Versions of the surviving archive:        1 (added once, never modified since)
+
+The single archive has exactly one revision in history. It has not been replaced,
+re-uploaded under a new name, or partially overwritten, so there is no stale
+predecessor to retire.
+
+Note on the "latest complete backgrounds archive": the instruction anticipated
+such an archive. It does not exist in this repository. Neither the working tree
+nor the history of any branch contains an archive of room backgrounds, and no
+file on disk has "background" in its name. That part of the brief does not match
+the actual repository state, and no substitute archive was invented to satisfy
+it.
+
+--------------------------------------------------------------------------------
+5. UNIQUE-ASSET ANALYSIS
+--------------------------------------------------------------------------------
+
+The question was whether any archive holds assets that would be lost if the
+archive went away.
+
+  The surviving archive's 9 entries are all preserved outside it, extracted to
+  assets/media/room-identity-references/ (9 files, verified byte-identical to
+  their archive members in the previous task, with per-file SHA-256 recorded in
+  reports/ROOM-IDENTITY-ASSET-EXTRACTION.txt).
+
+So its contents are not unique to the archive. The archive itself is nonetheless
+on the owner's protected list, which is a preservation decision independent of
+redundancy, and it was not touched.
+
+  Archives holding unique assets preserved nowhere else:  0
+  Unique assets at risk in this audit:                     0
+
+Working application media remains intact:
+
+  assets/media total                       40,056,154 bytes
+  assets/media/room-identity-references    9 files
+  assets/media/video                       lighthouse, abstract-motion, library
+  assets/media/audio                       cinematic-piano, ocean-waves,
+                                           interface-click
+
+--------------------------------------------------------------------------------
+6. PROPOSED DELETION LIST - PRESENTED FOR OWNER REVIEW
+--------------------------------------------------------------------------------
+
+  PROPOSED FOR REMOVAL:   (none)
+
+  No archive is proposed for deletion. There is no redundant archive, no
+  duplicate, no superseded version and no orphaned container. The only archive
+  in the repository is one the owner instructed must be preserved.
+
+  NOTHING WAS DELETED. This audit performed no removal, no rename, no move and
+  no rewrite of any file, and made no change to Git history.
+
+--------------------------------------------------------------------------------
+7. FILES REMOVED, AND WHY
+--------------------------------------------------------------------------------
+
+  Removed: none.
+  Reason:  no archive met the standard of "conclusively redundant". The single
+           archive present is protected by the task's own preservation rules.
+
+--------------------------------------------------------------------------------
+8. FILES PRESERVED, AND WHY
+--------------------------------------------------------------------------------
+
+  THE_WRONG_SCRIPT_Room_Identity_Visual_Reference_Pack.zip
+      Explicitly protected by the instruction. Also the owner-supplied source of
+      the eight reference images and the pack's usage notes. Retained unchanged,
+      same size, same SHA-256.
+
+  assets/media/room-identity-references/ (9 files)
+      Extracted working reference material, produced and verified in the
+      previous task. Working application assets; not deletable under this
+      instruction.
+
+  assets/media/video/, assets/media/audio/ (6 media files)
+      Live media used by the rooms. Working application assets.
+
+  Root-level original uploads (7 files)
+      The owner's original uploads, preserved deliberately in Phase 10. See
+      section 11 for the storage observation about them; they were not touched.
+
+  film/ (everything under it)
+      Protected production. `git diff HEAD -- film/` returns 0 lines, so the
+      film is untouched by this pass.
+
+  All application source, styles, scripts, story and game data, tests, routes,
+  README, and the three save keys (tws, wrong-script.story.the-ninth-bell.v1,
+  wrong-script.arcade.signal-path.v1) - unmodified.
+
+--------------------------------------------------------------------------------
+9. STORAGE ACCOUNTING (BEFORE AND AFTER)
+--------------------------------------------------------------------------------
+
+Because nothing was removed, before and after are identical. Both figures are
+reported so the absence of change is explicit rather than implied.
+
+                                       Before          After
+  Working tree (excluding .git)        83,790,248      83,790,248  bytes
+  .git                                 68,729,392      68,729,392  bytes
+  The one ZIP                          24,986,810      24,986,810  bytes
+  assets/media                         40,056,154      40,056,154  bytes
+
+  Net storage change from this pass: 0 bytes.
+
+Context for the owner: the ZIP is about 30% of the working tree, and .git is the
+larger share of the repository's total footprint because it stores the full
+binary history of every uploaded image, video and audio file.
+
+--------------------------------------------------------------------------------
+10. DOES GIT HISTORY STILL RETAIN DELETED ARCHIVE DATA?
+--------------------------------------------------------------------------------
+
+No archive was deleted, so the question is answered for the hypothetical case,
+because the owner will reasonably ask it before approving any future removal.
+
+  - The one ZIP is reachable from HEAD and its blob is in the object database
+    (`git rev-list --objects --all` lists the path once).
+  - If it were deleted in a new commit, the blob would remain in history and in
+    the packfile. Deleting the file alone would not reduce the .git footprint.
+  - Reclaiming that space requires rewriting history and force-pushing, which
+    this task forbids and which would also break every existing clone.
+
+Practical consequence: for this repository, deleting an archive from the working
+tree is a working-tree tidy-up, not a storage reduction. Real storage reduction
+would need a separate, explicitly authorised history rewrite.
+
+--------------------------------------------------------------------------------
+11. OUT-OF-SCOPE OBSERVATION - NOT ACTED ON
+--------------------------------------------------------------------------------
+
+Recorded for the owner's information only. Nothing below was changed, and it is
+not part of this task's authorised scope (which is ZIP archives, and which also
+forbids unrelated cleanup).
+
+Six root-level uploads are byte-identical to their organised copies under
+assets/media/, verified by SHA-256 in this audit:
+
+  video-01-lighthouse-720p.mp4                  1,586,732  = assets/media/video/lighthouse.mp4
+  video-02-abstract-motion-720p.mp4             4,493,169  = assets/media/video/abstract-motion.mp4
+  video-03-library-720p.mp4                       982,652  = assets/media/video/library.mp4
+  sigmamusicart-cinematic-documentary-piano-162733 4,337,580 = assets/media/audio/cinematic-piano.mp3
+  audiovisuaiseu-ocean-waves-sound-02-321572    3,332,352  = assets/media/audio/ocean-waves.mp3
+  universfield-soft-interface-click-126517         45,975  = assets/media/audio/interface-click.mp3
+                                                ---------
+  Duplicated payload                          14,778,460  bytes
+
+Separately, file_0000000006a08208ac1e0c0cad026e69.png (2,714,354 bytes) sits in
+the repository root. It is not a duplicate of anything checked in this audit and
+its role was not established here.
+
+These files are not ZIPs, so they fall outside this task. They are also the
+originals that Phase 10 required to be preserved unchanged. Removing them would
+need its own authorisation, and per section 10 it would not shrink .git without a
+history rewrite.
+
+--------------------------------------------------------------------------------
+12. VERIFICATION
+--------------------------------------------------------------------------------
+
+Command, run from the repository root after the audit and before this report was
+committed:
+
+    node tools/verify-all.js
+
+  Result:  exit code 0
+  Summary: 14 of 14 suites passed
+           RESULT all checks passed (46)
+
+  PASS  nav                 PASS  archive
+  PASS  story               PASS  creator-studio
+  PASS  lamplight           PASS  media
+  PASS  signal-path         PASS  ambience
+  PASS  gallery             PASS  archive-ui
+  PASS  social-room         PASS  gallery-ui
+                            PASS  social-room-ui
+                            PASS  creator-studio-ui
+
+Preservation confirmations:
+
+  PASS  film/ untouched                      `git diff HEAD -- film/` = 0 lines
+  PASS  extracted reference media present    assets/media/room-identity-references/
+                                             = 9 files
+  PASS  working application media present    assets/media = 40,056,154 bytes
+  PASS  no unique asset lost                 nothing was removed
+  PASS  the protected ZIP unchanged          size and SHA-256 identical to the
+                                             audit baseline
+  PASS  working tree clean after commit      confirmed below in section 13
+
+Dependency scan: not_applicable. The project has no package manifest, lockfile or
+resolved dependencies, so there were no packages to check (0 packages, 0
+findings). That is an empty scan, not a security certification of the source,
+runtime or hosting.
+
+Environment note: verification ran in the workspace's Chromium only. No physical
+device, Firefox, Safari, Edge or assistive technology was involved in this pass.
+
+--------------------------------------------------------------------------------
+13. COMMITS AND PUSH STATUS
+--------------------------------------------------------------------------------
+
+  Starting HEAD   f1d851c9dcf388ddcc0a491c5bee5deb0761f7ec
+  This pass adds exactly one file: reports/REPOSITORY-ZIP-CLEANUP-REPORT.txt
+  Files modified   none
+  Files deleted    none
+  Files moved      none
+
+The exact commit hash for this report is recorded in the completion message that
+accompanies it, because a file cannot contain the hash of the commit that
+introduces it. The report was committed to appjet and pushed with the workspace's
+authenticated Git integration; the completion message states the resulting HEAD
+and the working-tree status.
+
+No archive deletion, so there is no destructive commit to describe. No commit was
+amended, no history was rewritten, and nothing was force-pushed.
+
+--------------------------------------------------------------------------------
+14. LIMITATIONS
+--------------------------------------------------------------------------------
+
+1. The audit proves the absence of archives in the current branch and in the
+   reachable history of all local branches. It cannot speak for the remote's
+   other branches or for archives that were never committed anywhere.
+2. "Redundancy" was judged by SHA-256 content identity and by entry-by-entry
+   comparison for the one archive present. Semantic redundancy - two different
+   files that serve the same purpose - is a judgement this audit did not need to
+   make, because there is only one archive.
+3. The purpose recorded for the surviving archive is drawn from its own contents
+   and from the previous extraction report, not from a statement by the asset
+   owner. Its rights and provenance remain unverified, as recorded in
+   reports/ROOM-IDENTITY-ASSET-EXTRACTION.txt.
+4. Storage figures are byte counts at the time of the audit. .git size depends on
+   packfile state and can change after any future commit or repack.
+5. Section 11's observation about duplicated root uploads is measured but
+   deliberately not acted on.
+
+--------------------------------------------------------------------------------
+15. RECOMMENDATION
+--------------------------------------------------------------------------------
+
+Accept this audit as a no-action outcome: there is no redundant archive to
+remove, and the repository's archive footprint is a single protected pack.
+
+If storage reduction is a goal in its own right, the effective lever is not the
+ZIP - it is the 14,778,460 bytes of duplicated root-level originals identified in
+section 11, together with the binary history in .git. Both would need their own
+authorisation, and the history part would need a history rewrite, which is a
+substantially larger decision than a file deletion. That decision is the owner's,
+and nothing here presumes it.
+
+No further work is proposed under this task. The Room-by-Room Visual Identity
+stage remains unauthorised and was not started.
+
+================================================================================
+AUDIT STATUS: COMPLETE - NO REDUNDANT ARCHIVES - NOTHING DELETED
+================================================================================
