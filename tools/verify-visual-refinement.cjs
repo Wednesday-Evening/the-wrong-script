@@ -428,6 +428,7 @@ function ok(name, condition, detail) {
         animation: cs.animationName + ' ' + cs.animationDuration,
         videoBlend: video ? getComputedStyle(video).mixBlendMode : null,
         videoOpacity: video ? getComputedStyle(video).opacity : null,
+        videoFilter: video ? getComputedStyle(video).filter : null,
         veil: scrim ? getComputedStyle(scrim).backgroundColor : null,
         covers: rect.width >= window.innerWidth - 1 && rect.height >= window.innerHeight - 1
       };
@@ -458,9 +459,15 @@ function ok(name, condition, detail) {
   const veils = distinct('veil');
   const filters = distinct('filter');
 
+  /* Room grading lives on the footage (--amb-filter); the frame carries only
+     the crop softening (--amb-still-filter). Measure each where it applies. */
+  const grades = distinct('videoFilter');
+
   ok('J the rooms compose differently', positions.size >= 6, positions.size + ' distinct positions');
   ok('J the rooms veil differently', veils.size >= 4, veils.size + ' distinct veils');
-  ok('J the rooms grade differently', filters.size >= 6, filters.size + ' distinct filters');
+  ok('J the rooms grade differently', grades.size >= 6, grades.size + ' distinct grades');
+  const softened = Object.values(looks).filter(l => l && /blur/.test(l.filter)).length;
+  ok('J the four concept-board crops are softened', softened === 4, softened + ' softened');
   ok('J every room drifts slowly',
     Object.values(looks).every(l => l && /amb-drift/.test(l.animation)),
     'all eleven rooms');
